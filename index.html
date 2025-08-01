@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backstabbers Block Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #121212;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        #gameContainer {
+            width: 800px;
+            height: 600px;
+            background-color: #1e1e1e;
+            border: 3px solid #ff3366;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(255, 51, 102, 0.5);
+        }
+
+        #gameArea {
+            width: 100%;
+            height: 500px;
+            position: relative;
+            background-color: #2a2a2a;
+        }
+
+        #ui {
+            height: 100px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            background-color: #1a1a1a;
+            border-top: 2px solid #ff3366;
+        }
+
+        #timer {
+            font-size: 36px;
+            font-weight: bold;
+            color: #ff3366;
+            text-shadow: 0 0 10px rgba(255, 51, 102, 0.7);
+        }
+
+        #level {
+            font-size: 24px;
+            color: #33ccff;
+        }
+
+        #message {
+            font-size: 18px;
+            color: #ffcc00;
+            text-align: center;
+            max-width: 300px;
+        }
+
+        .block {
+            position: absolute;
+            background-color: #555;
+            border: 2px solid #777;
+            border-radius: 5px;
+        }
+
+        #player {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background-color: #33ccff;
+            border-radius: 50%;
+            z-index: 10;
+            transition: all 0.1s ease;
+            box-shadow: 0 0 15px rgba(51, 204, 255, 0.7);
+        }
+
+        #ex {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background-color: #ff3366;
+            border-radius: 50%;
+            z-index: 5;
+            transition: all 0.5s ease;
+            box-shadow: 0 0 15px rgba(255, 51, 102, 0.7);
+        }
+
+        .hidden {
+            opacity: 0.3;
+        }
+
+        #startScreen, #gameOverScreen, #levelCompleteScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        #gameOverScreen, #levelCompleteScreen {
+            display: none;
+        }
+
+        h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #ff3366;
+            text-shadow: 0 0 15px rgba(255, 51, 102, 0.7);
+        }
+
+        h2 {
+            font-size: 36px;
+            margin-bottom: 20px;
+            color: #ff3366;
+        }
+
+        p {
+            font-size: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+            max-width: 600px;
+            line-height: 1.5;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 20px;
+            background-color: #ff3366;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(255, 51, 102, 0.5);
+        }
+
+        button:hover {
+            background-color: #ff5588;
+            transform: scale(1.05);
+        }
+
+        #instructions {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: rgba(255, 51, 102, 0.2);
+            border-radius: 5px;
+            max-width: 600px;
+        }
+
+        .heart {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: #ff3366;
+            transform: rotate(45deg);
+            animation: float 3s infinite ease-in-out;
+        }
+
+        .heart:before,
+        .heart:after {
+            content: "";
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: #ff3366;
+            border-radius: 50%;
+        }
+
+        .heart:before {
+            top: -10px;
+            left: 0;
+        }
+
+        .heart:after {
+            top: 0;
+            left: -10px;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: rotate(45deg) translateY(0);
+            }
+            50% {
+                transform: rotate(45deg) translateY(-10px);
+            }
+        }
+
+        #soundToggle {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 200;
+        }
+
+        #soundToggle:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .sound-on {
+            width: 20px;
+            height: 20px;
+            position: relative;
+        }
+
+        .sound-on:before {
+            content: "";
+            position: absolute;
+            width: 6px;
+            height: 10px;
+            background-color: white;
+            border-radius: 0 3px 3px 0;
+            left: 0;
+            top: 5px;
+        }
+
+        .sound-on:after {
+            content: "";
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border: 2px solid white;
+            border-left: none;
+            border-radius: 0 50% 50% 0;
+            left: 6px;
+            top: 3px;
+        }
+
+        .sound-off {
+            width: 20px;
+            height: 20px;
+            position: relative;
+        }
+
+        .sound-off:before {
+            content: "";
+            position: absolute;
+            width: 6px;
+            height: 10px;
+            background-color: white;
+            border-radius: 0 3px 3px 0;
+            left: 0;
+            top: 5px;
+        }
+
+        .sound-off:after {
+            content: "";
+            position: absolute;
+            width: 12px;
+            height: 2px;
+            background-color: white;
+            transform: rotate(45deg);
+            left: 8px;
+            top: 9px;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <div id="soundToggle">
+            <div class="sound-on"></div>
+        </div>
+        
+        <div id="gameArea">
+            <div id="player"></div>
+            <div id="ex"></div>
+        </div>
+        
+        <div id="ui">
+            <div id="level">Level: 1</div>
+            <div id="timer">10</div>
+            <div id="message">Hide from your ex!</div>
+        </div>
+        
+        <div id="startScreen">
+            <h1>Backstabbers Block Game</h1>
+            <p>Your ex found out about your third-party relationship! You have 10 seconds to hide behind blocks before they find you. If they catch you, it's game over - you'll be single forever!</p>
+            <button id="startButton">Start Game</button>
+            <div id="instructions">
+                <h3>How to Play:</h3>
+                <p>Use arrow keys or WASD to move your character (blue circle). Hide behind blocks to avoid being seen by your ex (red circle). You have 10 seconds to find a good hiding spot. Complete all 100 levels to win!</p>
+            </div>
+        </div>
+        
+        <div id="gameOverScreen">
+            <h2>Game Over!</h2>
+            <p>Your ex found you! You'll be single forever...</p>
+            <p>Level reached: <span id="finalLevel">1</span></p>
+            <button id="restartButton">Try Again</button>
+        </div>
+        
+        <div id="levelCompleteScreen">
+            <h2>Level Complete!</h2>
+            <p>You successfully hid from your ex this time!</p>
+            <p>Next level: <span id="nextLevel">2</span></p>
+            <button id="nextLevelButton">Next Level</button>
+        </div>
+    </div>
+
+    <script>
+        // Game variables
+        let gameActive = false;
+        let currentLevel = 1;
+        let timeLeft = 10;
+        let timerInterval;
+        let exInterval;
+        let soundEnabled = true;
+        let playerHidden = false;
+        let playerPosition = { x: 400, y: 250 };
+        let exPosition = { x: 100, y: 100 };
+        let exDirection = { x: 1, y: 1 };
+        let exSpeed = 2;
+        let blocks = [];
+
+        // DOM elements
+        const gameArea = document.getElementById('gameArea');
+        const player = document.getElementById('player');
+        const ex = document.getElementById('ex');
+        const timerDisplay = document.getElementById('timer');
+        const levelDisplay = document.getElementById('level');
+        const messageDisplay = document.getElementById('message');
+        const startScreen = document.getElementById('startScreen');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const levelCompleteScreen = document.getElementById('levelCompleteScreen');
+        const finalLevelDisplay = document.getElementById('finalLevel');
+        const nextLevelDisplay = document.getElementById('nextLevel');
+        const soundToggle = document.getElementById('soundToggle');
+
+        // Sound effects (using Web Audio API for simple sounds)
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(frequency, duration, type = 'sine') {
+            if (!soundEnabled) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.type = type;
+            oscillator.frequency.value = frequency;
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+
+        function playVoiceMessage(message) {
+            if (!soundEnabled) return;
+            
+            // Create a simple speech synthesis for voice messages
+            const utterance = new SpeechSynthesisUtterance(message);
+            utterance.rate = 1.2;
+            utterance.pitch = 1.0;
+            utterance.volume = 0.7;
+            speechSynthesis.speak(utterance);
+        }
+
+        // Initialize game
+        function initGame() {
+            // Reset game state
+            gameActive = false;
+            timeLeft = 10;
+            playerHidden = false;
+            playerPosition = { x: 400, y: 250 };
+            exPosition = { x: 100, y: 100 };
+            exDirection = { x: 1, y: 1 };
+            
+            // Clear existing blocks
+            document.querySelectorAll('.block').forEach(block => block.remove());
+            blocks = [];
+            
+            // Update UI
+            timerDisplay.textContent = timeLeft;
+            levelDisplay.textContent = `Level: ${currentLevel}`;
+            messageDisplay.textContent = "Hide from your ex!";
+            
+            // Position player and ex
+            updatePosition(player, playerPosition);
+            updatePosition(ex, exPosition);
+            
+            // Generate blocks based on level
+            generateBlocks(currentLevel);
+            
+            // Set ex speed based on level
+            exSpeed = 1 + (currentLevel * 0.1);
+        }
+
+        // Generate blocks for the level
+        function generateBlocks(level) {
+            const blockCount = 5 + Math.floor(level / 5);
+            
+            for (let i = 0; i < blockCount; i++) {
+                const block = document.createElement('div');
+                block.className = 'block';
+                
+                // Random size and position
+                const width = 60 + Math.random() * 100;
+                const height = 60 + Math.random() * 100;
+                const x = Math.random() * (gameArea.offsetWidth - width);
+                const y = Math.random() * (gameArea.offsetHeight - height);
+                
+                block.style.width = `${width}px`;
+                block.style.height = `${height}px`;
+                block.style.left = `${x}px`;
+                block.style.top = `${y}px`;
+                
+                gameArea.appendChild(block);
+                blocks.push({
+                    element: block,
+                    x: x,
+                    y: y,
+                    width: width,
+                    height: height
+                });
+            }
+        }
+
+        // Update position of an element
+        function updatePosition(element, position) {
+            element.style.left = `${position.x}px`;
+            element.style.top = `${position.y}px`;
+        }
+
+        // Start the game
+        function startGame() {
+            startScreen.style.display = 'none';
+            gameActive = true;
+            
+            playSound(440, 0.2);
+            playVoiceMessage("Game started! Hide from your ex!");
+            
+            // Start timer
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerDisplay.textContent = timeLeft;
+                
+                if (timeLeft <= 3) {
+                    timerDisplay.style.color = '#ff0000';
+                    playSound(300, 0.1);
+                }
+                
+                if (timeLeft <= 0) {
+                    checkGameOver();
+                }
+            }, 1000);
+            
+            // Start ex movement
+            exInterval = setInterval(moveEx, 50);
+        }
+
+        // Move the ex character
+        function moveEx() {
+            if (!gameActive) return;
+            
+            // Randomly change direction sometimes
+            if (Math.random() < 0.02) {
+                exDirection.x = (Math.random() - 0.5) * 2;
+                exDirection.y = (Math.random() - 0.5) * 2;
+                
+                // Normalize direction vector
+                const length = Math.sqrt(exDirection.x * exDirection.x + exDirection.y * exDirection.y);
+                exDirection.x /= length;
+                exDirection.y /= length;
+            }
+            
+            // Move ex
+            exPosition.x += exDirection.x * exSpeed;
+            exPosition.y += exDirection.y * exSpeed;
+            
+            // Bounce off walls
+            if (exPosition.x <= 0 || exPosition.x >= gameArea.offsetWidth - 50) {
+                exDirection.x *= -1;
+                exPosition.x = Math.max(0, Math.min(gameArea.offsetWidth - 50, exPosition.x));
+            }
+            
+            if (exPosition.y <= 0 || exPosition.y >= gameArea.offsetHeight - 50) {
+                exDirection.y *= -1;
+                exPosition.y = Math.max(0, Math.min(gameArea.offsetHeight - 50, exPosition.y));
+            }
+            
+            updatePosition(ex, exPosition);
+            
+            // Check if ex can see player
+            checkVisibility();
+        }
+
+        // Check if player is hidden behind a block
+        function checkVisibility() {
+            playerHidden = false;
+            
+            // Check if player is behind any block
+            for (const block of blocks) {
+                if (isBehindBlock(playerPosition, block)) {
+                    playerHidden = true;
+                    player.classList.add('hidden');
+                    break;
+                }
+            }
+            
+            if (!playerHidden) {
+                player.classList.remove('hidden');
+            }
+            
+            // If player is not hidden and ex is close, game over
+            if (!playerHidden && getDistance(playerPosition, exPosition) < 100) {
+                gameOver();
+            }
+        }
+
+        // Check if player is behind a block
+        function isBehindBlock(playerPos, block) {
+            // Simple line of sight check from ex to player
+            const dx = playerPos.x - exPosition.x;
+            const dy = playerPos.y - exPosition.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            
+            // Normalize direction
+            const dirX = dx / distance;
+            const dirY = dy / distance;
+            
+            // Check if line intersects with block
+            const steps = Math.ceil(distance);
+            for (let i = 0; i < steps; i++) {
+                const checkX = exPosition.x + dirX * i;
+                const checkY = exPosition.y + dirY * i;
+                
+                if (checkX >= block.x && checkX <= block.x + block.width &&
+                    checkY >= block.y && checkY <= block.y + block.height) {
+                    return true;
+                }
+            }
+            
+            return false;
+        }
+
+        // Calculate distance between two points
+        function getDistance(pos1, pos2) {
+            const dx = pos1.x - pos2.x;
+            const dy = pos1.y - pos2.y;
+            return Math.sqrt(dx * dx + dy * dy);
+        }
+
+        // Check if game is over
+        function checkGameOver() {
+            if (timeLeft <= 0 && !playerHidden) {
+                gameOver();
+            } else if (timeLeft <= 0 && playerHidden) {
+                levelComplete();
+            }
+        }
+
+        // Game over
+        function gameOver() {
+            gameActive = false;
+            clearInterval(timerInterval);
+            clearInterval(exInterval);
+            
+            playSound(200, 0.5, 'sawtooth');
+            playVoiceMessage("Game over! Your ex found you! You'll be single forever!");
+            
+            finalLevelDisplay.textContent = currentLevel;
+            gameOverScreen.style.display = 'flex';
+        }
+
+        // Level complete
+        function levelComplete() {
+            gameActive = false;
+            clearInterval(timerInterval);
+            clearInterval(exInterval);
+            
+            playSound(660, 0.3);
+            playSound(880, 0.3);
+            playVoiceMessage(`Level ${currentLevel} complete! You successfully hid from your ex!`);
+            
+            nextLevelDisplay.textContent = currentLevel + 1;
+            levelCompleteScreen.style.display = 'flex';
+        }
+
+        // Next level
+        function nextLevel() {
+            currentLevel++;
+            
+            if (currentLevel > 100) {
+                // Game completed all levels
+                gameCompleted();
+                return;
+            }
+            
+            levelCompleteScreen.style.display = 'none';
+            initGame();
+            startGame();
+        }
+
+        // Game completed all levels
+        function gameCompleted() {
+            playSound(660, 0.3);
+            playSound(880, 0.3);
+            playSound(1100, 0.3);
+            playVoiceMessage("Congratulations! You completed all 100 levels! You've successfully hidden from your ex forever!");
+            
+            levelCompleteScreen.querySelector('h2').textContent = "Game Completed!";
+            levelCompleteScreen.querySelector('p').textContent = "You've successfully hidden from your ex in all 100 levels! You're free!";
+            levelCompleteScreen.querySelector('#nextLevelButton').textContent = "Play Again";
+            levelCompleteScreen.querySelector('#nextLevelButton').onclick = () => {
+                currentLevel = 1;
+                levelCompleteScreen.style.display = 'none';
+                initGame();
+                startGame();
+            };
+        }
+
+        // Restart game
+        function restartGame() {
+            currentLevel = 1;
+            gameOverScreen.style.display = 'none';
+            initGame();
+            startGame();
+        }
+
+        // Player movement
+        document.addEventListener('keydown', (e) => {
+            if (!gameActive) return;
+            
+            const speed = 10;
+            
+            switch(e.key) {
+                case 'ArrowUp':
+                case 'w':
+                case 'W':
+                    playerPosition.y = Math.max(0, playerPosition.y - speed);
+                    break;
+                case 'ArrowDown':
+                case 's':
+                case 'S':
+                    playerPosition.y = Math.min(gameArea.offsetHeight - 40, playerPosition.y + speed);
+                    break;
+                case 'ArrowLeft':
+                case 'a':
+                case 'A':
+                    playerPosition.x = Math.max(0, playerPosition.x - speed);
+                    break;
+                case 'ArrowRight':
+                case 'd':
+                case 'D':
+                    playerPosition.x = Math.min(gameArea.offsetWidth - 40, playerPosition.x + speed);
+                    break;
+            }
+            
+            updatePosition(player, playerPosition);
+            checkVisibility();
+        });
+
+        // Event listeners
+        document.getElementById('startButton').addEventListener('click', () => {
+            initGame();
+            startGame();
+        });
+
+        document.getElementById('restartButton').addEventListener('click', restartGame);
+        document.getElementById('nextLevelButton').addEventListener('click', nextLevel);
+
+        // Sound toggle
+        soundToggle.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            const soundIcon = soundToggle.querySelector('div');
+            
+            if (soundEnabled) {
+                soundIcon.className = 'sound-on';
+                playSound(440, 0.2);
+            } else {
+                soundIcon.className = 'sound-off';
+            }
+        });
+
+        // Initialize the game on load
+        window.addEventListener('load', initGame);
+    </script>
+</body>
+</html>
